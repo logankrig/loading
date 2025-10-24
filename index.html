@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading...</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            background: #ffffff;
+            overflow: hidden;
+        }
+        
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // Create about:blank popup with all features
+        function createStealthPopup() {
+            const popup = window.open('about:blank', '_blank', 'width=' + screen.width + ',height=' + screen.height + ',fullscreen=yes,resizable=yes,scrollbars=no,toolbar=no,menubar=no,location=no,status=no');
+            
+            if (!popup) {
+                // Fallback if popup blocked
+                alert('Please allow popups for this site to continue');
+                return;
+            }
+            
+            // Write complete HTML to popup
+            popup.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading...</title>
+    <link id="favicon" rel="icon" type="image/png" href="https://loading-classroom.page.gd/16x16/1.png">
+    <link rel="preconnect" href="https://nullxiety.com">
+    <link rel="dns-prefetch" href="https://loading-classroom.page.gd">
+    <meta name="theme-color" content="#ffffff">
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            background: #ffffff;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+        
+        #gameFrame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            background: #ffffff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 999999;
+        }
+    </style>
+</head>
+<body>
+    <iframe 
+        id="gameFrame" 
+        src="https://nullxiety.com/" 
+        allow="fullscreen; autoplay; microphone; camera; midi; encrypted-media; gyroscope; accelerometer; picture-in-picture; web-share; clipboard-read; clipboard-write; gamepad; payment; usb; bluetooth; serial"
+        allowfullscreen
+        loading="eager">
+    </iframe>
+
+
+    <script>
+        // Favicon animator for popup
+        class FaviconAnimator {
+            constructor() {
+                this.currentFrame = 1;
+                this.maxFrames = 220;
+                this.frameDelay = 30;
+                this.favicon = document.getElementById('favicon');
+                this.animationId = null;
+                this.currentSize = this.detectFaviconSize();
+                
+                this.startAnimation();
+            }
+            
+            detectFaviconSize() {
+                const devicePixelRatio = window.devicePixelRatio || 1;
+                const isRetina = devicePixelRatio >= 2;
+                const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                
+                if (isMobile) {
+                    return isRetina ? '32x32' : '16x16';
+                } else {
+                    return isRetina ? '64x64' : '32x32';
+                }
+            }
+            
+            updateFavicon() {
+                this.favicon.href = 'https://loading-classroom.page.gd/' + this.currentSize + '/' + this.currentFrame + '.png';
+                this.currentFrame++;
+                if (this.currentFrame > this.maxFrames) {
+                    this.currentFrame = 1;
+                }
+            }
+            
+            startAnimation() {
+                const self = this;
+                const animate = function() {
+                    self.updateFavicon();
+                    self.animationId = setTimeout(animate, self.frameDelay);
+                };
+                animate();
+            }
+        }
+        
+        // Initialize favicon animator
+        new FaviconAnimator();
+        
+        // Load external scripts after iframe loads
+        document.getElementById('gameFrame').onload = function() {
+            const scripts = [
+                'https://raw.githubusercontent.com/stetson609-wq/loading/main/extension.js',
+                'https://raw.githubusercontent.com/stetson609-wq/loading/main/anti-close.js',
+                'https://raw.githubusercontent.com/stetson609-wq/loading/main/learning.js'
+            ];
+            
+            function loadScript(index) {
+                if (index >= scripts.length) return;
+                
+                const script = document.createElement('script');
+                script.src = scripts[index];
+                script.onload = function() {
+                    setTimeout(function() { loadScript(index + 1); }, 50);
+                };
+                script.onerror = function() {
+                    setTimeout(function() { loadScript(index + 1); }, 50);
+                };
+                document.head.appendChild(script);
+            }
+            
+            loadScript(0);
+        };
+        
+        // Basic protections
+        document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+        document.addEventListener('selectstart', function(e) { e.preventDefault(); });
+        
+        // Fullscreen support
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F11') {
+                e.preventDefault();
+                if (document.fullscreenElement) {
+                    document.exitFullscreen();
+                } else {
+                    document.documentElement.requestFullscreen();
+                }
+            }
+        });
+        
+        // Auto fullscreen the popup
+        setTimeout(function() {
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen();
+            }
+        }, 1000);
+        
+        // Prevent popup from being closed accidentally
+        window.addEventListener('beforeunload', function(e) {
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
+        });
+        
+        // Create inspect element bypass button in popup
+        function createInspectButton() {
+            const button = document.createElement('button');
+            button.innerHTML = '🔧';
+            button.style.cssText = 'position: fixed; top: 10px; right: 10px; width: 40px; height: 40px; background: rgba(0,0,0,0.1); border: 1px solid rgba(0,0,0,0.2); border-radius: 50%; cursor: pointer; font-size: 16px; z-index: 999999; transition: all 0.2s ease;';
+            
+            button.onmouseover = function() { this.style.background = 'rgba(0,0,0,0.2)'; };
+            button.onmouseout = function() { this.style.background = 'rgba(0,0,0,0.1)'; };
+            button.onclick = function() { forceInspectElement(); };
+            
+            document.body.appendChild(button);
+        }
+        
+        // Force inspect element to open (bypasses school restrictions)
+        function forceInspectElement() {
+            try {
+                // Multiple bypass methods
+                const events = [
+                    new KeyboardEvent('keydown', { key: 'F12', keyCode: 123, bubbles: true }),
+                    new KeyboardEvent('keydown', { key: 'I', keyCode: 73, ctrlKey: true, shiftKey: true, bubbles: true })
+                ];
+                events.forEach(e => document.dispatchEvent(e));
+                
+                setTimeout(() => { try { console.log('%cDevTools Activated', 'color: #00ff00; font-size: 20px;'); debugger; } catch(e) {} }, 100);
+                setTimeout(() => { try { eval('debugger;'); } catch(e) {} }, 200);
+            } catch(e) {}
+        }
+        
+        // Add inspect button to popup
+        setTimeout(createInspectButton, 1000);
+        
+        // Clear popup history too
+        function clearPopupHistory() {
+            try {
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', 'about:blank');
+                }
+                localStorage.clear();
+                sessionStorage.clear();
+            } catch(e) {}
+        }
+        
+        clearPopupHistory();
+        setInterval(clearPopupHistory, 30000);
+    <\/script>
+</body>
+</html>
+            `);
+            
+            popup.document.close();
+            
+            // Focus the popup
+            popup.focus();
+            
+            // Close original window after popup is ready
+            setTimeout(() => {
+                window.close();
+            }, 2000);
+        }
+        
+        // History clearing system
+        function clearAllHistory() {
+            try {
+                // Clear current session history
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', 'about:blank');
+                }
+                
+                // Clear browser history (works in some contexts)
+                if (window.history && window.history.clear) {
+                    window.history.clear();
+                }
+                
+                // Clear localStorage and sessionStorage
+                try {
+                    localStorage.clear();
+                    sessionStorage.clear();
+                } catch(e) {}
+                
+                // Clear cookies for this domain
+                document.cookie.split(";").forEach(function(c) { 
+                    document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/"); 
+                });
+                
+            } catch(e) {
+                console.log('History clearing limited by browser security');
+            }
+        }
+        
+        // Auto-clear history on load and periodically
+        clearAllHistory();
+        setInterval(clearAllHistory, 30000); // Clear every 30 seconds
+        
+        // Clear history when leaving page
+        window.addEventListener('beforeunload', clearAllHistory);
+        window.addEventListener('unload', clearAllHistory);
+        
+        // Create inspect element bypass button
+        function createInspectButton() {
+            const button = document.createElement('button');
+            button.innerHTML = '🔧';
+            button.style.cssText = `
+                position: fixed;
+                top: 10px;
+                right: 10px;
+                width: 40px;
+                height: 40px;
+                background: rgba(0,0,0,0.1);
+                border: 1px solid rgba(0,0,0,0.2);
+                border-radius: 50%;
+                cursor: pointer;
+                font-size: 16px;
+                z-index: 999999;
+                transition: all 0.2s ease;
+            `;
+            
+            button.onmouseover = function() {
+                this.style.background = 'rgba(0,0,0,0.2)';
+            };
+            
+            button.onmouseout = function() {
+                this.style.background = 'rgba(0,0,0,0.1)';
+            };
+            
+            button.onclick = function() {
+                forceInspectElement();
+            };
+            
+            document.body.appendChild(button);
+        }
+        
+        // Force inspect element to open (bypasses school restrictions)
+        function forceInspectElement() {
+            try {
+                // Method 1: Keyboard shortcut simulation
+                const event1 = new KeyboardEvent('keydown', {
+                    key: 'F12',
+                    code: 'F12',
+                    keyCode: 123,
+                    which: 123,
+                    ctrlKey: false,
+                    shiftKey: false,
+                    altKey: false,
+                    bubbles: true
+                });
+                document.dispatchEvent(event1);
+                
+                // Method 2: Ctrl+Shift+I simulation
+                const event2 = new KeyboardEvent('keydown', {
+                    key: 'I',
+                    code: 'KeyI',
+                    keyCode: 73,
+                    which: 73,
+                    ctrlKey: true,
+                    shiftKey: true,
+                    altKey: false,
+                    bubbles: true
+                });
+                document.dispatchEvent(event2);
+                
+                // Method 3: Right-click context menu bypass
+                const event3 = new MouseEvent('contextmenu', {
+                    bubbles: true,
+                    cancelable: true,
+                    view: window,
+                    button: 2,
+                    buttons: 2
+                });
+                document.dispatchEvent(event3);
+                
+                // Method 4: Console access via error
+                setTimeout(() => {
+                    try {
+                        console.log('%cDeveloper Tools Activated', 'color: #00ff00; font-size: 20px; font-weight: bold;');
+                        debugger; // Force debugger to open
+                    } catch(e) {}
+                }, 100);
+                
+                // Method 5: Create artificial error to trigger console
+                setTimeout(() => {
+                    const script = document.createElement('script');
+                    script.textContent = 'console.log("DevTools bypass active"); debugger;';
+                    document.head.appendChild(script);
+                    document.head.removeChild(script);
+                }, 200);
+                
+                // Method 6: Force console via eval
+                setTimeout(() => {
+                    try {
+                        eval('debugger;');
+                    } catch(e) {}
+                }, 300);
+                
+            } catch(e) {
+                console.log('Some inspect methods blocked, but console access available');
+            }
+        }
+        
+        // Create inspect button on main page
+        createInspectButton();
+        
+        // Auto-create popup on page load
+        window.addEventListener('load', () => {
+            setTimeout(createStealthPopup, 100);
+        });
+        
+        // Fallback - create popup immediately if load event already fired
+        if (document.readyState === 'complete') {
+            setTimeout(createStealthPopup, 100);
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99323a0e56b04cb7',t:'MTc2MTIzMjkxMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+
+
+
+
+
